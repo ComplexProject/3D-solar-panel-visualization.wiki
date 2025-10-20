@@ -1,21 +1,4 @@
 # The Backbones
----
-## Table of contents
-- [[#Docker|Docker]]
-	- [[#Docker#env file|env file]]
-	- [[#Docker#Docker compose|Docker compose]]
-	- [[#Docker#DockerFiles|DockerFiles]]
-- [[#FastAPI|FastAPI]]
-	- [[#FastAPI#Python weather API Calls|Python weather API Calls]]
-		- [[#Python weather API Calls#Imports|Imports]]
-		- [[#Python weather API Calls#CORS|CORS]]
-		- [[#Python weather API Calls#GetData|GetData]]
-- [[#Save data container|Save data container]]
-	- [[#Save data container#Import|Import]]
-	- [[#Save data container#FastAPI|FastAPI]]
-	- [[#Save data container#saveDataFile|saveDataFile]]
-	- [[#Save data container#getFile|getFile]]
-	- [[#Save data container#listSavedFiles|listSavedFiles]]
 
 ## Docker
 The backend uses Docker to ensure modularity and provide accessible API endpoints. By containerizing each component, we can break the system into smaller, independent modules that work together to form the complete application. This approach avoids relying on a single large file and instead keeps the logic organized within separate containers, each responsible for its own specific function.
