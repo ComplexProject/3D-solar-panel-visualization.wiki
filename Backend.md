@@ -1,4 +1,5 @@
 # The Backbones
+---
 
 ## Docker
 The backend uses Docker to ensure modularity and provide accessible API endpoints. By containerizing each component, we can break the system into smaller, independent modules that work together to form the complete application. This approach avoids relying on a single large file and instead keeps the logic organized within separate containers, each responsible for its own specific function.
@@ -139,6 +140,36 @@ year: int
 ):
 ```
 Here we define what we want from the user to input into the HTTP querry.
+
+We check if the file was already created and if yes, return the file.
+
+```python
+combined_file = f"combined_azires_{azimuth}_sloperes_{slope}.pkl"
+# EARLY RETURN if combined file exists
+if os.path.exists(combined_file):
+	print(f">> Combined file already exists: {combined_file}, skipping all computation.")
+	with open(combined_file, "rb") as f:
+		combined_data = pickle.load(f)
+
+num_slopes = len(combined_data["all_Ppv_data"])
+num_azimuths = len(combined_data["all_Ppv_data"][0])
+all_Ppv_cell = np.empty((num_slopes, num_azimuths), dtype=object)
+all_year_sum_numeric = np.zeros((num_slopes, num_azimuths))
+
+  
+
+for s in range(num_slopes):
+	for a in range(num_azimuths):
+		hourly = combined_data["all_Ppv_data"][s][a]
+		all_Ppv_cell[s, a] = np.asarray(hourly, dtype=float)
+	all_year_sum_numeric[s, a] = float(combined_data["all_year_sum"][s][a])
+
+return {
+"hourly_shape": all_Ppv_cell.shape,
+"yearly_sum_shape": all_year_sum_numeric.shape,
+"yearly_sum": all_year_sum_numeric.tolist(),
+}
+```
 
 Then we set up the parameters for the application:
 
@@ -393,7 +424,7 @@ def post_file_to_saveData(file_path: str, azimuth_res=1, slope_res=1):
 
 In essence, this block finalizes the simulation by standardizing, saving, and optionally sharing the PV data in both human- and machine-readable formats.
 
-## Save data container
+### Save data container
 ### Import
 We import all the necessary packages:
 ```python
@@ -405,7 +436,7 @@ import pickle
 import os
 ```
 
-### FastAPI
+#### FastAPI
 ```python
 SAVE_DATA = int(os.getenv("SAVE_DATA", 1000))
 app = FastAPI()
@@ -449,7 +480,7 @@ async def saveDataFile(file: UploadFile = File(...), azimuth_res: int = 1, slope
 ```
 This code defines a FastAPI POST endpoint at `/saveDataFile` that allows clients to upload a pickled file containing photovoltaic (PV) simulation data and saves it as Octave/MATLAB-compatible `.mat` files. The endpoint accepts the uploaded file along with optional azimuth and slope resolution parameters. It first reads the file asynchronously and attempts to unpickle its contents, handling errors gracefully if the file is malformed. The function then extracts two key pieces of data: `all_Ppv_data`, which contains the full hourly PV output arrays, and `all_year_sum`, which holds the total annual PV production. It also handles alternative pickle formats where the data might be a simple list. If neither dataset is found, it returns an error. The endpoint ensures that the target directory (`/app/data`) exists, then saves the hourly and annual data as compressed `.mat` files using `scipy.io.savemat`, converting them to NumPy arrays as needed. Finally, it returns a JSON response indicating success along with the paths to the saved files, or an error message if any exception occurs. In essence, this endpoint acts as a bridge, converting Python pickled PV simulation data into a MATLAB-compatible format for further analysis or storage.
 
-### getFile
+#### getFile
 
 ```python
 @app.get("/getFile")
@@ -461,7 +492,7 @@ async def getFile(filename):
 ```
 This code defines a FastAPI GET endpoint at `/getFile` that allows clients to request a file by name from the server. The endpoint takes a single parameter, `filename`, and constructs the full file path by combining it with the directory `/app/data`, where files are stored. It then checks if the file exists at that location. If the file is not found, the endpoint returns a JSON response with an error status and a message indicating that the requested file does not exist. Essentially, this endpoint provides a way for clients to check for or retrieve files stored on the server, while handling missing files gracefully.
 
-### listSavedFiles
+#### listSavedFiles
 
 ```python
 @app.get("/listSavedFiles")
